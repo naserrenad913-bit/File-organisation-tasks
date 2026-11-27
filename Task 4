@@ -1,0 +1,82 @@
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <string>
+ 
+using namespace std;
+ 
+struct Person {
+    string name;
+    int age;
+};
+ 
+int main() {
+    int count;
+    cout << "How many persons do you want to add? ";
+    cin >> count;
+ 
+    // Step 1: Save persons details (name as string, age as int) to file
+    ofstream outFile("persons.txt");
+    if (!outFile) {
+        cerr << "Error opening persons.txt!" << endl;
+        return 1;
+    }
+ 
+    for (int i = 0; i < count; ++i) {
+        Person p;
+        cout << "Enter person " << (i + 1) << " name: ";
+        cin >> p.name;
+        cout << "Enter person " << (i + 1) << " age: ";
+        cin >> p.age;
+ 
+        outFile << p.name << " " << p.age << "\n";
+    }
+    outFile.close();
+ 
+    // Step 2: Load all persons data into a vector<Person>
+    ifstream inFile("persons.txt");
+    if (!inFile) {
+        cerr << "Error reading persons.txt!" << endl;
+        return 1;
+    }
+ 
+    vector<Person> persons;
+    Person temp;
+    while (inFile >> temp.name >> temp.age) {
+        persons.push_back(temp);
+    }
+    inFile.close();
+ 
+    if (persons.empty()) {
+        cout << "No person data found.\n";
+        return 0;
+    }
+ 
+    Person youngest = persons[0];
+    Person oldest = persons[0];
+ 
+    for (size_t i = 1; i < persons.size(); ++i) {
+        if (persons[i].age < youngest.age) {
+            youngest = persons[i];
+        }
+        if (persons[i].age > oldest.age) {
+            oldest = persons[i];
+        }
+    }
+ 
+    ofstream resFile("results.txt");
+    if (!resFile) {
+        cerr << "Error creating results.txt!" << endl;
+        return 1;
+    }
+ 
+    resFile << "Youngest Person: " << youngest.name << ", Age: " << youngest.age << "\n";
+    resFile << "Oldest Person: " << oldest.name << ", Age: " << oldest.age << "\n";
+    resFile.close();
+ 
+    cout << "Youngest: " << youngest.name << " (" << youngest.age << ")\n";
+    cout << "Oldest: " << oldest.name << " (" << oldest.age << ")\n";
+    cout << "Saved youngest and oldest persons to results.txt.\n";
+ 
+    return 0;
+}
